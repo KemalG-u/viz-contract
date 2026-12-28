@@ -149,7 +149,7 @@ export interface Notice {
  * A refresh. id is a new value for each call of onRefresh. The App gives it to setRefreshed. For timeRange, from
  * and to are the range that the user picked, or the new range of a zoom, zoom out, pan or Reset. Reset is an
  * optional control (renderer.71). A relative range, for example now-6h to now, stays relative. An absolute range
- * is in epoch milliseconds.
+ * is in epoch milliseconds. For preset, preset is the name the user picked or null for no preset (refresh.22).
  */
 export type RefreshRequest = { id: string } & (
   | { cause: 'refresh' }

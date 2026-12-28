@@ -30,11 +30,11 @@ Shape: `schemas/viz-spec.schema.json`.
   spec of `render` for Reset (`renderer.76`).
   `data.range` is the absolute form of the same range at the time of the query (`tool.14`).
 
-- `spec.18` When the Renderer offers `preset-picker` and the displayed chart has presets, the App writes
-  `presetPicker.names` in the order of that chart's presets in `chart-options.json` (`delivery.39`). It looks
-  up the chart of the displayed result or alternative. Charts can share a panel type. For the main chart,
-  `presetPicker.selected` is the preset in the arguments that produced the result, or null if absent. For
-  an alternative it is null (`tool.83`). Otherwise the App omits `presetPicker`.
+- `spec.23` The App looks up the chart that the user sees by chart name in `chart-options.json`
+  (`delivery.39`). Charts can share a panel type. If the Renderer offers `preset-picker` and the chart has
+  presets, the App writes their names in order in `presetPicker.names`. Otherwise it omits `presetPicker`.
+  For the chart of the result, `selected` is the `preset` of the last tool arguments if it is in `names`.
+  For an absent or removed name (`version.18`) and for an alternative, `selected` is null.
 
 ## What the Renderer reads
 

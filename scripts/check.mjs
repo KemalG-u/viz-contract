@@ -631,19 +631,6 @@ if (coreOf(drawn.chart)?.panel === 'none' || !drawn.alternatives?.some((a) => co
 }
 // The App test saves the set options with barchart on screen, and with its own chart (fixtures.46, refresh.20).
 const switchArgs = readJSON('fixtures/options/args.json');
-const pickedArgs = readJSON('fixtures/options/preset-args.json');
-const expectedPick = {
-  ...switchArgs,
-  preset: 'minimal',
-  options: { stacking: switchArgs.options.stacking, animation: { enabled: false } },
-  fieldConfig: {
-    ...switchArgs.fieldConfig,
-    defaults: { ...switchArgs.fieldConfig.defaults, custom: { spanNulls: true } },
-  },
-};
-if (canonical(pickedArgs) !== canonical(expectedPick)) {
-  fail('fixtures', 'preset-args.json must retain settings outside the keys replaced by minimal (fixtures.59)');
-}
 const switchResult = readJSON('fixtures/options/result.json');
 if (
   switchArgs.type !== switchResult.chart || !switchArgs.preset || !switchArgs.options || !switchArgs.fieldConfig ||
@@ -651,6 +638,35 @@ if (
   [switchResult.chart, 'barchart'].some((c) => coreOf(c)?.panel === 'none')
 ) {
   fail('fixtures', 'the set options needs a type with a preset, options and a fieldConfig, the alternative barchart, and a core panel for both charts (fixtures.46)');
+}
+// The picker uses chart names and preset order from the Renderer (fixtures.66, fixtures.67).
+const pickerEntry = chartOptions[switchResult.chart];
+const pickerSpec = readJSON('fixtures/options/spec.json');
+const namesForPicker = pickerEntry.presets.map((preset) => preset.name);
+const picker = { names: namesForPicker, selected: switchArgs.preset };
+if (!namesForPicker.includes('minimal') || canonical(pickerSpec.presetPicker) !== canonical(picker)) {
+  fail('fixtures', 'options/spec.json must show the presets in order with the original preset selected (spec.23)');
+}
+// Start without chart defaults. Keep the unit in its own argument (refresh.23).
+const current = panelWithOptions({ options: {} }, switchArgs, pickerEntry);
+const next = panelWithOptions({ options: {} }, { preset: 'minimal' }, pickerEntry);
+const expectedPick = { ...switchArgs, preset: 'minimal', options: current.options, fieldConfig: current.fieldConfig };
+const defaults = current.fieldConfig.defaults;
+if (switchArgs.unit) delete defaults.unit;
+for (const key of Object.keys(next.options)) delete current.options[key];
+for (const [key, value] of Object.entries(next.fieldConfig?.defaults ?? {})) {
+  if (key === 'custom') {
+    for (const child of Object.keys(value)) delete defaults.custom?.[child];
+    if (!Object.keys(defaults.custom ?? {}).length) delete defaults.custom;
+  } else {
+    delete defaults[key];
+    if (key === 'unit') delete expectedPick.unit;
+  }
+}
+if (!Object.keys(current.options).length) delete expectedPick.options;
+if (!Object.keys(defaults).length) delete expectedPick.fieldConfig.defaults;
+if (canonical(readJSON('fixtures/options/preset-args.json')) !== canonical(expectedPick)) {
+  fail('fixtures', 'preset-args.json must retain only values outside the keys replaced by minimal (fixtures.67)');
 }
 // In the set options, the arguments replace a value of the options and of the fieldConfig of the preset (tool.83).
 // The panel of result.json is the panel of tool.41, so a value that is not the value of the preset is replaced.

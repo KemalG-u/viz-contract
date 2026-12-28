@@ -26,6 +26,7 @@ are in `fixtures/`, one directory for each set.
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
 | `image-args.json` | The arguments of `get_chart_image` | Source |
 | `image-result.json` | The expected result of `get_chart_image` with no `data` in its image item, or the expected tool error | Source |
+| `preset-args.json` | The expected tool arguments after the user picks minimal | App |
 | `retry-args.json` | The expected tool arguments of the second call of a refresh | App |
 | `save-args.json` | The arguments of `save_chart` | Source, App |
 | `grafana.json` | The answers of the fake Grafana to a save: `read` for the read of the dashboard, and `write` for the write of the dashboard. An answer is `ok`, `conflict`, `forbidden` or `not-found`. The file can also have `version`: the version of the fake Grafana, or `null` when the Source cannot read it | Source |
@@ -418,17 +419,28 @@ are in `fixtures/`, one directory for each set.
   the chart of that set. Thus the test answers the second call with the `result.json` of the set
   `prometheus-line`. The viz spec of the `update` must equal the `spec.json` of that set with one more field: a
   `notices` list that has only the `options-dropped` notice (`refresh.19`).
-- `fixtures.59` Use the arguments, result and chart options of the set `options`, with a Renderer that offers
-  `preset-picker`. The picker shows connected and minimal, with connected selected. Switch to the barchart:
-  the picker disappears. Switch back and pick minimal. The callback has cause `preset` and preset `minimal`.
-  The tool call must match `preset-args.json`. Answer with a tool error and check that connected stays selected.
-  Repeat with a successful result. A refresh and the chart arguments of a save must now match `preset-args.json`.
-  Choose no preset: the callback has preset null and the call omits only `preset` from `preset-args.json`.
-  In a separate run, pick connected after minimal succeeds. The call sets `preset` to `connected`. Its
-  `options` contain only stacking normal, legend.showLegend false and tooltip.mode none, as nested objects.
-  Its field defaults contain only min 0. It keeps the original unit and overrides. This checks that
-  successive picks act on the displayed settings and that legend.placement stays removed.
-  Without `onRefresh` the picker is absent.
+- `fixtures.66` The Renderer test for `preset-picker` draws `options/spec.json` with `onRefresh`. Check the
+  names in order, connected selected and a choice for no preset. Pick minimal. Check one call with cause
+  `preset`, a new id and `preset` equal to `minimal`. While busy the picker is disabled and still shows
+  connected. Complete the refresh with an updated spec selecting minimal. Choose no preset and check one
+  call with a new id, cause `preset` and `preset` null. Without `onRefresh` the picker is absent.
+- `fixtures.67` The App test uses the set `options` with a Renderer that offers `preset-picker`. Check
+  `spec.json`. Switch to barchart and check that the App omits `presetPicker`. Switch back and pick minimal.
+  The call must equal `preset-args.json`. Answer with a tool error and check that connected stays selected.
+  Repeat with success. Check minimal selected and compare the next refresh and the chart arguments of a
+  save with `preset-args.json`. Choose no preset. The call omits only `preset` from that file. In particular,
+  legend placement right, line width 2 and tooltip mode multi do not return.
+  - After minimal succeeds, pick connected instead of clearing. The call sets `preset` to `connected`.
+    Its nested `options` contain only stacking normal, legend.showLegend false and tooltip.mode none.
+    The defaults contain only min 0 and custom.axisSoftMin 0. The unit and overrides stay unchanged.
+  - Reopen the original result with connected removed from the chart options. Check that `names` contains
+    only minimal and `selected` is null.
+  - Give piechart a preset named rows with `reduceOptions.values` true in its `options`. Switch to the
+    piechart alternative. Check that `names` contains only rows and `selected` is null. Pick rows. The call
+    must equal `args.json` with `type` piechart, `preset` rows and neither `options` nor `fieldConfig`.
+  - For the pick of the Source, remove `type`, `preset`, `options` and `fieldConfig` from `args.json`.
+    Use the timeseries result with the plain chart row options and no field configuration except the unit.
+    Pick minimal. The call must add only `type` timeseries and `preset` minimal to these arguments.
 - `fixtures.47` The App test gives the `args.json` and the `result.json` of the set `options` to the App. The user
   picks the alternative `barchart`, and the Renderer asks for a refresh with the cause `refresh`. The tool
   arguments of the call must equal `args.json` with the `type` `barchart`, with no `preset`, with no `options`
@@ -486,6 +498,7 @@ are in `fixtures/`, one directory for each set.
   stays open. Then the user picks the chart of `result.json` again and saves the chart. The `chart` of that call
   must equal `args.json` (`refresh.20`, `refresh.21`, `save.48`).
 - `fixtures.9` The App test gives `args.json` and `result.json` to the App. The viz spec must equal `spec.json`.
+  For `options`, omit `presetPicker` from the expected spec if the Renderer does not offer `preset-picker`.
 - `fixtures.37` In the test of `fixtures.9`, an App that can show the Save control (`save.46`) must show the
   control if `result.json` has a `save` whose `available` is `true` (`save.58`), and the chart that the user
   sees has a core panel (`save.80`). Otherwise it must show none. If

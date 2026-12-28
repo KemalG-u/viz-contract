@@ -32,10 +32,11 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   `setRefreshed` does nothing (`refresh.6`), because the user already sees `refresh-timeout`.
 
 - `refresh.22` A Renderer that offers `preset-picker` shows it outside the toolbar in the ready state
-  when it has both `onRefresh` and `presetPicker` (`spec.18`). It shows the names in order and a choice
-  for no preset. It shows the selection of the displayed spec. Choosing a different entry calls `onRefresh`
-  with a new `id`, cause `preset`, and `preset` equal to the name or null for no preset. The picker is disabled
-  while busy. Only an updated spec changes the displayed selection. The chart report describes the resulting
+  when it has both `onRefresh` and `presetPicker` (`spec.23`). It shows the names in order and a choice
+  for no preset. It shows no preset if `selected` is null or absent from `names`. Otherwise it shows `selected`.
+  Choosing a different entry calls `onRefresh` with a new `id`, cause `preset`, and `preset` equal to the name
+  or null for no preset. The picker is disabled while busy. Only an updated spec changes the selection.
+  The chart report describes the resulting
   panel values and omits the preset name. The pick sends no message to the model.
 
 ## The App
@@ -90,19 +91,24 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
 - `refresh.14` The App answers the last `RefreshRequest` only. If the call of an older `RefreshRequest` ends, the
   App does not call `update` for it. `update` has no `id`, so the Renderer cannot ignore an old result. A result of
   the last `RefreshRequest` after `refreshTimeoutMs` is not old. The App calls `update` for it (`refresh.15`).
-- `refresh.23` For cause `preset`, the App copies the last arguments and sets `type` to the displayed chart,
-  including a Source pick or an alternative. For a named pick, the resulting options and field configuration
-  must match applying that preset to the displayed settings in the Grafana panel editor. Use the preset
-  definition for that chart (`delivery.39`). Each subsequent pick applies to the current settings.
-
-  The App sends the picked name in `preset`. It sends the settings that must survive the pick in `options`,
-  `fieldConfig` and `unit`, so applying the normal tool precedence (`tool.83`) reproduces the edit. Only
-  settings of the displayed chart carry over. Chart-row and Renderer defaults stay out of the arguments.
-  For a pick of no preset, omit `preset` and keep the explicit settings of the displayed chart.
-  Clearing removes values supplied solely by the active preset. It does not undo earlier edits.
+- `refresh.23` For cause `preset`, the App copies the last tool arguments. It sets `type` to the chart that
+  the user sees, including an alternative or the pick of the Source. If the last arguments had another
+  `type` or no `type`, remove `preset`, `options` and `fieldConfig` from the copy. Keep the title and unit unless the new preset supplies a unit.
+  - For no preset, remove only `preset` from this copy. This removes values supplied solely by that preset.
+    It does not restore values that an earlier pick removed.
+  - For a name, start with the values of the previous preset of this chart, if still listed, then apply
+    the explicit `options` and `fieldConfig.defaults` of the copy at their paths (`tool.83`). Use nested
+    objects for dotted paths. Write these values into the copy. Keep the overrides. Omit chart row and
+    Renderer defaults.
+    Expand the new preset's paths in the same way (`delivery.39`). Remove from the copy each top-level
+    key of `options` and `fieldConfig.defaults` that the new preset supplies. For `fieldConfig.defaults.custom`,
+    remove only the immediate children that it supplies. Omit empty containers. If the preset supplies
+    a unit, remove the argument `unit` too. Set `preset` to the name so the Source supplies the new values
+    (`tool.83`). For example, `legend.showLegend` replaces all of `legend`, including `legend.placement`,
+    while `custom.spanNulls` leaves `custom.lineStyle` in place.
 
   The App calls the same tool as in `refresh.9`.
   Apply `refresh.10` and `refresh.19` to this copy, dropping the preset on either retry. Only when the App
-  draws the result of the latest request does it keep the arguments of the successful call for refresh and save.
+  draws the result of the last `RefreshRequest` does it keep the arguments of the successful call for refresh and save.
   A successful call with a type makes that chart a user choice. A retry without a type leaves the Source
   to choose. A failed or superseded pick leaves the previous arguments in place.

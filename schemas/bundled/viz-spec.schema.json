@@ -58,6 +58,8 @@
       "$ref": "#/$defs/tool-result.$defs.data"
     },
     "presetPicker": {
+      "description": "Preset names in chart order and the selected name, or null for no preset (spec.23).",
+      "additionalProperties": false,
       "type": "object",
       "required": [
         "names",
