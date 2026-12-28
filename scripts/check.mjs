@@ -901,7 +901,7 @@ for (const [name, c] of Object.entries(constants)) {
   if (c.value === null) continue;
   // A one-word value such as now is part of many ranges, for example now-6h to now. It is not a written value.
   if (typeof c.value === 'string' && /^[a-z]+$/.test(c.value)) continue;
-  if (typeof c.value === 'string') literalPatterns.push([name, new RegExp('`' + c.value.replace(/[-]/g, '\\-') + '`')]);
+  if (typeof c.value === 'string') literalPatterns.push([name, new RegExp(c.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))]);
   else if (name === 'specVersion') literalPatterns.push([name, new RegExp(`specVersion\\W{0,4}${c.value}\\b`)]);
   else {
     const forms = [`${c.value}\\s*${c.unit}`, `\\b${c.value}\\b(?=\\s*(${c.unit}|${c.unit.replace(/s$/, '')}))`];
