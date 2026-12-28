@@ -426,13 +426,16 @@ are in `fixtures/`, one directory for each set.
   call with a new id, cause `preset` and `preset` null. Without `onRefresh` the picker is absent.
 - `fixtures.67` The App test uses the set `options` with a Renderer that offers `preset-picker`. Check
   `spec.json`. Switch to barchart and check that the App omits `presetPicker`. Switch back and pick minimal.
-  The call must equal `preset-args.json`. Answer with a tool error and check that connected stays selected.
+  The call must equal `preset-args.json`. The argument `unit` replaces the unit of connected, so the
+  defaults have no unit. Minimal replaces `custom.spanNulls` and leaves `custom.axisSoftMin` in place.
+  Answer with a tool error and check that connected stays selected.
   Repeat with success. Check minimal selected and compare the next refresh and the chart arguments of a
   save with `preset-args.json`. Choose no preset. The call omits only `preset` from that file. In particular,
   legend placement right, line width 2 and tooltip mode multi do not return.
   - After minimal succeeds, pick connected instead of clearing. The call sets `preset` to `connected`.
     Its nested `options` contain only stacking normal, legend.showLegend false and tooltip.mode none.
-    The defaults contain only min 0 and custom.axisSoftMin 0. The unit and overrides stay unchanged.
+    The defaults contain only min 0 and custom.axisSoftMin 0. Connected supplies the unit, so the call
+    omits the `unit` argument. The overrides stay unchanged.
   - Reopen the original result with connected removed from the chart options. Check that `names` contains
     only minimal and `selected` is null.
   - Give piechart a preset named rows with `reduceOptions.values` true in its `options`. Switch to the

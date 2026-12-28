@@ -24,7 +24,6 @@
       "min": 0,
       "decimals": 2,
       "custom": {
-        "spanNulls": true,
         "axisSoftMin": 0
       }
     },

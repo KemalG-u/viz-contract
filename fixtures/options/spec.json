@@ -1397,7 +1397,6 @@
       }
     }
   },
-  "theme": "dark",
   "grafanaUrl": "http://localhost:3000",
   "timeRange": {
     "from": "now-15m",

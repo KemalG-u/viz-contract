@@ -98,8 +98,9 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
     It does not restore values that an earlier pick removed.
   - For a name, start with the values of the previous preset of this chart, if still listed, then apply
     the explicit `options` and `fieldConfig.defaults` of the copy at their paths (`tool.83`). Use nested
-    objects for dotted paths. Write these values into the copy. Keep the overrides. Omit chart row and
-    Renderer defaults.
+    objects for dotted paths. If the copy has a `unit` argument, it replaces the previous preset's unit.
+    Keep it only in that argument and omit `fieldConfig.defaults.unit`. Write the remaining values into
+    the copy. Keep the overrides. Omit chart row and Renderer defaults.
     Expand the new preset's paths in the same way (`delivery.39`). Remove from the copy each top-level
     key of `options` and `fieldConfig.defaults` that the new preset supplies. For `fieldConfig.defaults.custom`,
     remove only the immediate children that it supplies. Omit empty containers. If the preset supplies
