@@ -47,12 +47,6 @@ are in `fixtures/`, one directory for each set.
 
 ## Sets
 
-- `fixtures.59` In `frame-data-links`, pin the second point with both `onOpenLink` and `onMessage`.
-  Pinning calls neither hook. The tooltip shows View query and Ask in chat. Activating View query calls
-  only `onOpenLink`, once with `https://example.org/query?from=1790352600000&value=2`. The App sends
-  that URL to the host with `ui/open-link`. With only `onOpenLink`, only View query appears. With only
-  `onMessage`, only Ask in chat appears. With neither hook, neither link appears. No Skip or Explore
-  link appears in any case.
 - `fixtures.4` Focus sets for the time series chart:
   - `prometheus-line`: a Prometheus range query with one series for each label value.
   - `no-data`: a query that gives frames with no rows.
@@ -612,3 +606,45 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
+- `fixtures.59` Draw `internal-navigation/spec.json` with an App mounted at `/grafana` and with
+  `onNavigate`. Pin the second Requests point. Clicking Explore gives only `{ target: 'explore' }` and
+  opens `/grafana/explore`. Clicking Service gives a dashboard request with uid `services`, slug `overview`
+  and variables `{ service: 'api & db' }`. Its destination has path `/grafana/d/services/overview` and one
+  query parameter, `var-service`, with that raw value. Portal stays hidden.
+  Refresh with the Service and Requests columns swapped in both schema and values, reverse the rows of
+  every column, and change the service at the later timestamp to `worker`. After update the old tooltip
+  cannot dispatch. Click Service at the later timestamp again. Its variable must now be `worker`.
+  Repeat without `onNavigate`. All three fixture links stay hidden and clicking a point only pins it.
+- `fixtures.60` Draw a fresh copy of `internal-navigation/spec.json` with neither hook, each hook alone
+  and both hooks together. Pin the second Requests point. Pinning calls neither hook. Ask in chat shows
+  only with `onMessage`. Explore and Service show only with `onNavigate`. Portal never shows. Click each
+  visible link from a fresh pin. Ask in chat calls only `onMessage` once with the point request
+  (`renderer.31`). Each navigation link calls only `onNavigate` once with the request in `fixtures.59`.
+  With both hooks, make `onNavigate` throw on Explore. Check the error and unchanged chart and tooltip
+  (`renderer.124`). Ask in chat must still work from that tooltip.
+- `fixtures.61` Draw `internal-navigation/spec.json` with `onNavigate`. Override `links` by name for
+  Requests with a single link titled Region to `/d/services/overview?var-region=us+east%26west%252F`.
+  Pin the second Requests point. Only Region shows among the data links. Clicking it gives the dashboard
+  request of `fixtures.59` with variables `{ region: 'us east&west%2F' }` instead. The destination has
+  one query parameter, `var-region`, with that raw value.
+- `fixtures.62` Start each case with `internal-navigation/spec.json` and `onNavigate`. Replace the
+  Service URL with each of these URLs in turn:
+  - `/d//overview`
+  - `/d/services/overview?var-service=%ZZ`
+  - `/d/services/overview?var-service=a&var-service=b`
+  - `/d/services/overview?var-service=${__value.raw}`
+  - `/d/services/overview?var-service=${__data.fields["Missing"]}`
+
+  In another case keep the original URL and append a copy of the Service field and its values to the
+  frame so that two fields have that name. In every case pin the second Requests point. Service and
+  Portal stay hidden. Pinning makes no request. Explore still calls `onNavigate` once as in `fixtures.59`.
+- `fixtures.63` In `frame-data-links`, pin the second point without `onNavigate` and with both `onOpenLink` and `onMessage`.
+  Pinning calls neither hook. The tooltip shows View query and Ask in chat. Activating View query calls
+  only `onOpenLink`, once with `https://example.org/query?from=1790352600000&value=2`. The App sends
+  that URL to the host with `ui/open-link`. With only `onOpenLink`, only View query appears. With only
+  `onMessage`, only Ask in chat appears. With neither hook, neither link appears. No Skip or Explore
+  link appears in any case.
+- `fixtures.64` In a fresh copy of `frame-data-links`, rename the link with URL `/explore` to Explore.
+  Supply both `onNavigate` and `onOpenLink`. Pin the second point. Clicking Explore calls only
+  `onNavigate` once with `{ target: 'explore' }`. Pin again. Clicking View query calls only
+  `onOpenLink` once with the URL in `fixtures.63`. Repeat with only `onNavigate`. Only Explore appears.

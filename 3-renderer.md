@@ -49,18 +49,8 @@ Shape: `renderer-api.d.ts`.
 - `renderer.10` The chart fills the width and the height of `el`. If the height of `el` is 0, the Renderer sets it
   to `defaultHeightPx`.
 - `renderer.11` The Renderer uses the Grafana theme of `theme`.
-- `renderer.120` The chart has no ad-hoc filter buttons. It shows only the frame links of `renderer.121`
-  and the Ask in chat link of `renderer.30`.
-- `renderer.121` With `onOpenLink`, the Renderer shows eligible links from the frame field's `config.links`
-  where the panel shows links for that field. It skips entries with an `internal` target. It replaces Grafana
-  data link variables using the current viz spec and the selected point, for example `${__from}` and
-  `${__to}` from `data.range` and `${__value.raw}` from the field value. It skips links with unresolved
-  variables. The resulting URL must parse without a base URL and have the HTTPS scheme and a host.
-  Without `onOpenLink`, the Renderer shows no frame links.
-- `renderer.122` The Renderer shows the link title as text. Activating the link calls `onOpenLink(url)`
-  once with the resolved URL. The App asks the host to open that URL with `ui/open-link`, as for its
-  Open in Grafana link (`spec.7`). The Renderer does not navigate or open a window. It ignores `oneClick`
-  so clicking a point can still pin the tooltip.
+- `renderer.125` The chart has no ad-hoc filter buttons. Its tooltip can show Ask in chat (`renderer.30`),
+  Grafana navigation links (`renderer.121`) and HTTPS frame links (`renderer.126`). It hides all other links.
 - `renderer.13` The Renderer shows no panel editor.
 - `renderer.88` If the viz spec has `panel.title`, the Renderer shows it above the chart, as the panel header of
   Grafana does. It shows the title as text, not as HTML. If the title is wider than `el`, the Renderer cuts it with
@@ -501,3 +491,40 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   panel converts the same targets. When the result of one target is not one classic histogram, the Renderer
   converts no target with no format, and the panel receives their original frames (`spec.11`), as in Grafana.
   The Renderer does not convert the result of a target with a format that is not `heatmap`.
+
+## Grafana navigation links
+
+- `renderer.121` An App that can dispatch both destinations in its Grafana instance may supply `onNavigate`.
+  The Renderer reads the effective links of the clicked field, including panel defaults and overrides. It shows
+  supported links by title as text in the same tooltip and for the same series as in `renderer.30`. Clicking a
+  link calls the hook once. Pinning the tooltip does not call it. Without the hook the Renderer hides these links.
+  The iframe never follows the URL. Ask in chat depends only on `onMessage`.
+- `renderer.122` A link with URL `/explore` gives `{ target: 'explore' }`. A dashboard URL has the form
+  `/d/<uid>/<slug>`, optionally followed by a query of distinct `var-<name>=<value>` pairs joined by `&`.
+  The uid, slug and names each contain one or more ASCII letters, digits, underscores or hyphens. Each value
+  is a literal URL query value or a whole field reference of the form `${__data.fields["Service"]}`, where
+  the quoted name is a JSON string. Parse references before decoding literal values. Decode literals once
+  using URL query parameter rules. For navigation, hide links with other templates, malformed escapes, fragments, an
+  `internal` payload or any other URL form. Check HTTPS frame links separately (`renderer.126`).
+- `renderer.123` Resolve a field reference by exact field name in the frame of the clicked point. Read the
+  raw value at its source row. Hide the link if the frame, row or field is ambiguous or missing, or if the
+  value is not a string, finite number or boolean. Convert numbers and booleans to their JSON text.
+  On update, discard old link actions and bind new points to the new frames. For a dashboard, pass
+  `target: 'dashboard'`, the uid, the slug and the resolved values keyed by variable name without `var-`.
+  The App dispatches against its configured Grafana base path with the current user's permissions.
+  It encodes each raw value as one query parameter value.
+- `renderer.124` If `onNavigate` throws, the Renderer writes the error to `console.error` with the prefix
+  `grafana-viz:` as for `onMessage` (`renderer.33`). The chart and the tooltip do not change.
+
+## HTTPS frame links
+
+- `renderer.126` With `onOpenLink`, the Renderer shows eligible links from the frame field's `config.links`
+  in the pinned tooltip of `renderer.30`. It skips entries with an `internal` target. It replaces Grafana
+  data link variables using the current viz spec and the selected point, for example `${__from}` and
+  `${__to}` from `data.range` and `${__value.raw}` from the field value. It skips links with unresolved
+  variables. The resulting URL must parse without a base URL and have the HTTPS scheme and a host.
+  Without `onOpenLink`, the Renderer shows no HTTPS frame links.
+- `renderer.127` The Renderer shows the link title as text. Activating the link calls `onOpenLink(url)`
+  once with the resolved URL. The App asks the host to open that URL with `ui/open-link`, as for its
+  Open in Grafana link (`spec.7`). The Renderer does not navigate or open a window. It ignores `oneClick`
+  so clicking a point can still pin the tooltip.

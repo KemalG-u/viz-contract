@@ -26,7 +26,8 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 - `delivery.17` The file leaves out these options:
   - An option whose path is in the `options` of the chart row. The `type` argument sets it.
   - An option that only a panel editor reads.
-  - An option that the Renderer does not apply, for example panel-configured data links (`renderer.120`).
+  - The data links option. The App can enable links already present in the viz spec (`renderer.121`, `renderer.126`).
+  - An option that the Renderer does not apply, for example ad-hoc filter buttons (`renderer.125`).
   - An option that a panel reads but does not register. The check of `delivery.19` cannot find it, and the model
     cannot set it (`tool.39`). It becomes a chart option when the panel registers it.
 
@@ -403,3 +404,13 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     of a target or the `uid`, the App must show no control (step 2 of `state.23`).
   - The user clicks the control, and the Host answers as in each case of `state.27`. The App must do as
     `delivery.13` gives for that case (`state.41`).
+
+## Grafana navigation links
+
+- `delivery.42` A CI check of the Renderer runs `fixtures.59` through `fixtures.62` with test hooks.
+  It checks the tooltip and the calls to the hooks, including after the update.
+- `delivery.43` A CI check of the App runs `fixtures.59` and `fixtures.61` with the App mounted at
+  `/grafana`. It checks the destinations, including the path and the decoded query parameters, and
+  checks that the iframe stays on its page.
+- `delivery.44` Renderer CI runs `fixtures.63` and `fixtures.64` with test hooks. App CI checks the
+  `ui/open-link` request in `fixtures.63`.
