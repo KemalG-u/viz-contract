@@ -242,6 +242,20 @@ for (const set of sets) {
       if (JSON.stringify(result.alternatives.map((a) => a.chart)) !== JSON.stringify(alternatives)) {
         fail('fixtures', `${set}: alternatives are not the charts that fit (${alternatives.join(', ')})`);
       }
+      // Each entry has the panel of its chart row, with the unit and the title of the arguments (tool.22, tool.23,
+      // tool.31). The panel of a chart with options, fieldConfig or a preset is checked with tool.41.
+      const { unit, title, options, fieldConfig, preset } = files['args.json'];
+      for (const entry of [result, ...result.alternatives]) {
+        const chartRow = charts.find((c) => c.name === entry.chart);
+        if (!chartRow || (entry === result && (options || fieldConfig || preset))) continue;
+        const panel = {
+          type: chartRow.panel,
+          options: chartRow.options,
+          ...(unit && { fieldConfig: { defaults: { unit } } }),
+          ...(title && { title }),
+        };
+        if (canonical(entry.panel) !== canonical(panel)) fail('fixtures', `${set}/result.json: the panel of ${entry.chart} is not the panel of tool.22`);
+      }
       // Each entry has the queries of the queryFormat of its chart, when it matches the frames (tool.86).
       for (const entry of [result, ...result.alternatives]) {
         const format = charts.find((c) => c.name === entry.chart)?.queryFormat;
