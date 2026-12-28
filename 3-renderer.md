@@ -513,3 +513,5 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   `target: 'dashboard'`, the uid, the slug and the resolved values keyed by variable name without `var-`.
   The App dispatches against its configured Grafana base path with the current user's permissions.
   It encodes each raw value as one query parameter value.
+- `renderer.124` If `onNavigate` throws, the Renderer writes the error to `console.error` with the prefix
+  `grafana-viz:` as for `onMessage` (`renderer.33`). The chart and the tooltip do not change.

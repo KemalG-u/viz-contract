@@ -615,3 +615,26 @@ are in `fixtures/`, one directory for each set.
   every column, and change the service at the later timestamp to `worker`. After update the old tooltip
   cannot dispatch. Click Service at the later timestamp again. Its variable must now be `worker`.
   Repeat without `onNavigate`. All three fixture links stay hidden and clicking a point only pins it.
+- `fixtures.60` Draw a fresh copy of `internal-navigation/spec.json` with neither hook, each hook alone
+  and both hooks together. Pin the second Requests point. Pinning calls neither hook. Ask in chat shows
+  only with `onMessage`. Explore and Service show only with `onNavigate`. Portal never shows. Click each
+  visible link from a fresh pin. Ask in chat calls only `onMessage` once with the point request
+  (`renderer.31`). Each navigation link calls only `onNavigate` once with the request in `fixtures.59`.
+  With both hooks, make `onNavigate` throw on Explore. Check the error and unchanged chart and tooltip
+  (`renderer.124`). Ask in chat must still work from that tooltip.
+- `fixtures.61` Draw `internal-navigation/spec.json` with `onNavigate`. Override `links` by name for
+  Requests with a single link titled Region to `/d/services/overview?var-region=us+east%26west%252F`.
+  Pin the second Requests point. Only Region shows among the data links. Clicking it gives the dashboard
+  request of `fixtures.59` with variables `{ region: 'us east&west%2F' }` instead. The destination has
+  one query parameter, `var-region`, with that raw value.
+- `fixtures.62` Start each case with `internal-navigation/spec.json` and `onNavigate`. Replace the
+  Service URL with each of these URLs in turn:
+  - `/d//overview`
+  - `/d/services/overview?var-service=%ZZ`
+  - `/d/services/overview?var-service=a&var-service=b`
+  - `/d/services/overview?var-service=${__value.raw}`
+  - `/d/services/overview?var-service=${__data.fields["Missing"]}`
+
+  In another case keep the original URL and append a copy of the Service field and its values to the
+  frame so that two fields have that name. In every case pin the second Requests point. Service and
+  Portal stay hidden. Pinning makes no request. Explore still calls `onNavigate` once as in `fixtures.59`.

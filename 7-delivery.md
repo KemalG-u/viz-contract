@@ -404,3 +404,11 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     of a target or the `uid`, the App must show no control (step 2 of `state.23`).
   - The user clicks the control, and the Host answers as in each case of `state.27`. The App must do as
     `delivery.13` gives for that case (`state.41`).
+
+## Grafana navigation links
+
+- `delivery.42` A CI check of the Renderer runs `fixtures.59` through `fixtures.62` with test hooks.
+  It checks the tooltip and the calls to the hooks, including after the update.
+- `delivery.43` A CI check of the App runs `fixtures.59` and `fixtures.61` with the App mounted at
+  `/grafana`. It checks the destinations, including the path and the decoded query parameters, and
+  checks that the iframe stays on its page.
