@@ -13,9 +13,42 @@ The App owns the arguments used to refresh and save a chart. **The Renderer need
 | Legend visibility | The Renderer reapplies matching overrides on the same handle under `renderer.35`. | No. Visibility stays local to the handle. |
 | Proposed Renderer preset picker | The draft picker keeps the preset name on the handle. | Only if the App must use the pick in a Source call, save or new handle. |
 
+## How the dashboard defines the controls
+
 Both showcase panels in [#207](https://github.com/grafana/viz-contract/issues/207) can use the existing API. On each selection or refresh, the App compiles the current choices against the latest frames and calls `handle.update(spec)`. A new authored spec or reload resets the controls to defaults.
 
-[Showcase panels 37 and 38](https://github.com/grafana/grafana-viz-spec/blob/f36307e6/plugins/grafana-vizspec-panel/provisioning/dashboards/showcase.json#L2430) · [Panel state and compiler inputs](https://github.com/grafana/grafana-viz-spec/blob/f36307e6/plugins/grafana-vizspec-panel/src/components/VizSpecChart.tsx#L286-L346)
+These shortened examples show each panel’s `options.spec` in the showcase dashboard. The App reads this JSON. The Renderer receives the compiled result.
+
+**Requests per service (38).** The chart form selects the mark. The preset menu appears only for lines. Here, `smooth` is a local style choice that the App translates into line settings.
+
+```json
+{
+  "version": "v0alpha1",
+  "params": [
+    { "id": "form", "type": "enum", "values": ["line", "area", "bar"], "default": "line" },
+    {
+      "id": "look", "type": "enum", "values": ["default", "smooth"],
+      "when": { "param": "form", "values": ["line"] }
+    }
+  ],
+  "layers": [{ "mark": { "param": "form" }, "preset": { "param": "look" } }]
+}
+```
+
+**Service latency (37).** If the user picks the top service, a log axis and an SLO of 80, the App ranks the services again on refresh. The winner can change while the axis and threshold stay the same.
+
+```json
+{
+  "version": "v0alpha1",
+  "params": [
+    { "id": "top", "type": "range", "min": 1, "max": 8, "step": 1, "default": 4 },
+    { "id": "scale", "type": "enum", "values": ["linear", "log"], "fieldConfig": "custom.scaleDistribution.type" },
+    { "id": "slo", "type": "range", "min": 20, "max": 120, "step": 5, "default": 80, "fieldConfig": "thresholds" },
+    { "id": "focus", "type": "field", "highlight": true }
+  ],
+  "layers": [{ "mark": "line", "top": { "count": { "param": "top" }, "by": "max" } }]
+}
+```
 
 ## Why the preset picker differs
 
