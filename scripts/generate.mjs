@@ -117,7 +117,7 @@ export function stale(files = generate()) {
   }).map(([rel]) => rel);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const files = generate();
   if (process.argv.includes('--check')) {
     const old = stale(files);
